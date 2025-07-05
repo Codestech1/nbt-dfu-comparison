@@ -25,7 +25,7 @@ final class StorageNBTTest {
         TestUtil.test(
                 Component.nbt(
                         nbtPath, interpret, Optional.empty(),
-                        new StorageDataSource(new ResourceLocation(storage))
+                        new StorageDataSource(ResourceLocation.parse(storage))
                 ),
                 storageNBT(nbtPath, interpret, Key.key(storage))
         );
@@ -44,7 +44,7 @@ final class StorageNBTTest {
                         Optional.of(Component.literal(separatorText).withStyle(
                                 Style.EMPTY.withItalic(true).withColor(ChatFormatting.DARK_GREEN)
                         )),
-                        new StorageDataSource(new ResourceLocation(storage))
+                        new StorageDataSource(ResourceLocation.parse(storage))
                 ),
                 storageNBT(
                         nbtPath, interpret,

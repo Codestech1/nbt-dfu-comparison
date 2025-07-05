@@ -30,9 +30,6 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public final class NBTAdapter {
 
     private NBTAdapter() {}
@@ -40,23 +37,23 @@ public final class NBTAdapter {
     public static @NotNull BinaryTag convert(@NotNull Tag tag) {
         return switch (tag) {
             case EndTag ignored -> EndBinaryTag.endBinaryTag();
-            case ByteTag byteTag -> ByteBinaryTag.byteBinaryTag(byteTag.getAsByte());
-            case ShortTag shortTag -> ShortBinaryTag.shortBinaryTag(shortTag.getAsShort());
-            case IntTag intTag -> IntBinaryTag.intBinaryTag(intTag.getAsInt());
-            case LongTag longTag -> LongBinaryTag.longBinaryTag(longTag.getAsLong());
-            case FloatTag floatTag -> FloatBinaryTag.floatBinaryTag(floatTag.getAsFloat());
-            case DoubleTag doubleTag -> DoubleBinaryTag.doubleBinaryTag(doubleTag.getAsDouble());
+            case ByteTag byteTag -> ByteBinaryTag.byteBinaryTag(byteTag.value());
+            case ShortTag shortTag -> ShortBinaryTag.shortBinaryTag(shortTag.value());
+            case IntTag intTag -> IntBinaryTag.intBinaryTag(intTag.value());
+            case LongTag longTag -> LongBinaryTag.longBinaryTag(longTag.value());
+            case FloatTag floatTag -> FloatBinaryTag.floatBinaryTag(floatTag.value());
+            case DoubleTag doubleTag -> DoubleBinaryTag.doubleBinaryTag(doubleTag.value());
             case ByteArrayTag arrayTag -> ByteArrayBinaryTag.byteArrayBinaryTag(arrayTag.getAsByteArray());
-            case StringTag stringTag -> StringBinaryTag.stringBinaryTag(stringTag.getAsString());
+            case StringTag stringTag -> StringBinaryTag.stringBinaryTag(stringTag.value());
             case ListTag listTag -> {
-                List<BinaryTag> elements = new ArrayList<>();
-                listTag.forEach(element -> elements.add(convert(element)));
-                yield ListBinaryTag.from(elements);
+                ListBinaryTag.Builder<BinaryTag> listTagBuilder = ListBinaryTag.heterogeneousListBinaryTag();
+                listTag.forEach(element -> listTagBuilder.add(convert(element)));
+                yield listTagBuilder.build().wrapHeterogeneity();
             }
             case CompoundTag compoundTag -> {
                 CompoundBinaryTag.Builder builder = CompoundBinaryTag.builder();
 
-                for (String key : compoundTag.getAllKeys()) {
+                for (String key : compoundTag.keySet()) {
                     Tag value = compoundTag.get(key);
                     if (value == null) continue;
                     builder.put(key, convert(value));
@@ -66,7 +63,6 @@ public final class NBTAdapter {
             }
             case IntArrayTag arrayTag -> IntArrayBinaryTag.intArrayBinaryTag(arrayTag.getAsIntArray());
             case LongArrayTag arrayTag -> LongArrayBinaryTag.longArrayBinaryTag(arrayTag.getAsLongArray());
-            default -> throw new IllegalStateException("Unknown tag: " + tag);
         };
     }
 
@@ -83,7 +79,7 @@ public final class NBTAdapter {
             case StringBinaryTag stringTag -> StringTag.valueOf(stringTag.value());
             case ListBinaryTag listTag -> {
                 ListTag convertedTag = new ListTag();
-                listTag.forEach(element -> convertedTag.add(convert(element)));
+                listTag.unwrapHeterogeneity().forEach(element -> convertedTag.add(convert(element)));
                 yield convertedTag;
             }
             case CompoundBinaryTag compoundTag -> {

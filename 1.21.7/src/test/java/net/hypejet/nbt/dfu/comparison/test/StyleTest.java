@@ -65,7 +65,7 @@ final class StyleTest {
     public void testWithFont() {
         String font = "hypejet:thin";
         TestUtil.test(
-                Style.EMPTY.withFont(new ResourceLocation(font)),
+                Style.EMPTY.withFont(ResourceLocation.parse(font)),
                 style().font(Key.key(font)).build()
         );
     }
