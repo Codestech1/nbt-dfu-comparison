@@ -2,6 +2,7 @@ package net.hypejet.nbt.dfu.comparison.test;
 
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Style;
@@ -22,6 +23,15 @@ final class StyleTest {
         TestUtil.test(
                 Style.EMPTY.withColor(ChatFormatting.BLACK),
                 style(NamedTextColor.BLACK)
+        );
+    }
+
+    @Test
+    public void testWithShadowColor() {
+        int value = 324;
+        TestUtil.test(
+                Style.EMPTY.withShadowColor(value),
+                style(ShadowColor.shadowColor(value))
         );
     }
 
